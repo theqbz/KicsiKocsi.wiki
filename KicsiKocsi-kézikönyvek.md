@@ -1,0 +1,1 @@
+Felhasználói útmutató és fejlesztői dokumentáció
