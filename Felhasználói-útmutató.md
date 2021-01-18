@@ -36,3 +36,20 @@ A központi egység paneljének csatlakozói - lásd az alábbi ábrát:
 21. A panel feszültségforrásának '-' oldala (alsó csatlakozó)
 
 ![A központi egység paneljének catlakozói](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_csatlakozok.jpg)
+
+### Méretek
+
+**Autó**
+
+Hosszúság: 24 cm<br />
+Szélesség: 12 cm<br />
+Magasság: kb. 15 cm<br />
+Súly:
+
+**Távirányító**
+
+Hosszúság: 7 cm<br />
+Szélesség: 7 cm<br />
+Magasság: 4 cm<br />
+Súly:
+
