@@ -1,0 +1,16 @@
+**A „kicsikocsi” egy gesztusvezérelt, vezeték nélküli távirányítós jármű prototípusa. A prototípus egy projektmunka eredménye, amelyet a Széchenyi István Egyetem Mikroelektromechanikai rendszerek elnevezésű tárgy teljesítéséhez kellett megvalósítani.**
+
+A prototípus két különálló részből áll: a jármű és a kézbe vehető távirányító. A távirányító különböző irányba való megdöntésével mozgatható a kocsi. Előre döntve előre, hátra döntve hátra indul el, a kormánymozdulatokat a jobbra illetve balra döntés mértéke határozza meg.
+
+![](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/kicsikocsi2.jpg)
+
+A központ ultrahangos érzékelői folyamatosan ellenőrzik, hogy a kocsi előtt és mögött milyen távolságra van akadály. Ahhoz, hogy a kocsi álló helyzetből elinduljon, a legközelebbi akadálytól 20 centiméternél nagyobb távolságnál kell lennie. Menet közben a motor leáll, ha 20 centiméteres távolságon belülre kerül egy akadály. _(A távolsági adatok átlagolása miatt a kocsi 20 centiméternél közelebb is kerülhet egy akadályhoz mielőtt a motor megáll.)_
+
+### Áramellátás
+
+A távirányító működtetéséhez 6-12 V-os feszültségforrás használható – például 4 darab AA típusú ceruzaelem. Hasonló módon táplálható az autó (központi egység) áramköre. A motor meghajtásához ebben a prototípusban egy harmadik feszültségforrás szükséges. A feszültségforrások csatlakoztatásához mindkét panelen megtalálhatók a szükséges csatlakozók.
+
+### Jelzések
+
+Az autó a rajta található csipogó (piezzo hangkeltő) segítségével küld értesítést arról, hogy élő-e a kapcsolata a távirányítóval. Ha a központ elveszíti a kapcsolatot a távirányítóval, akkor kb. 8 másodpercenként jelzést ad le egészen addig, amíg a távirányító újra online állapotba kerül. Utóbbit ennek megtörténtekor egyetlen hangjelzéssel nyugtázza. 
+
