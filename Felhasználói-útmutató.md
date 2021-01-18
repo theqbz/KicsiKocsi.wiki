@@ -1,4 +1,4 @@
-**A „kicsikocsi” egy gesztusvezérelt, vezeték nélküli távirányítós jármű prototípusa. A prototípus egy projektmunka eredménye, amelyet a Széchenyi István Egyetem Mikroelektromechanikai rendszerek elnevezésű tárgy teljesítéséhez kellett megvalósítani.**
+**A „kicsikocsi” egy gesztusvezérelt, vezeték nélküli távirányítós jármű prototípusa. A prototípus egy projektmunka eredménye, amelyet a Széchenyi István Egyetem Mikroelektromechanikai rendszerek elnevezésű tárgy teljesítéséhez kellett megvalósítani a 2020/21-es tanév, őszi félévében.**
 
 A prototípus két különálló részből áll: a jármű és a kézbe vehető távirányító. A távirányító különböző irányba való megdöntésével mozgatható a kocsi. Előre döntve előre, hátra döntve hátra indul el, a kormánymozdulatokat a jobbra illetve balra döntés mértéke határozza meg.
 
