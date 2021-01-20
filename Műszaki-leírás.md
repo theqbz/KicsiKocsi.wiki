@@ -144,10 +144,6 @@ A lokátor alegység forráskódja: [KpLokator.ino](https://github.com/theqbz/ki
 
 ![KicsiKocsi - a központi egység áramköre próbapanelen](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_bb.jpg)
 
-Az alváz felépítéséhez, játékboltokban kapható egyszerű fém építőjáték elemeit használtam fel.
-
-![KicsiKocsi - fém építőjáték az alvázhoz](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/f%C3%A9m%C3%A9p%C3%ADt%C5%91.jpg)
-
 ## Lokátor alegység
 
 A kocsi lokátor részébe delegáltam azt a feladatot, hogy a jármű érzékelje a környezetében lévő akadályokat. A lokátor adatai alapján a központi egység felülbírálhatja a távirányítótól érkező utasításokat, hogy ne menjen neki az akadályoknak. A lokátort egy Arduino UNO R3 mikrokontroller vezérli, amely I2C protokollon, *slave* módban csatlakozik a központi alegységhez. 
@@ -195,7 +191,7 @@ Az átlagból a program a `getTavolsag()` függvényben kiszámolja az adott ir�
 
 ### Az I2C busz működése a Lokátorban
 
-A két Arduino közötti kommunikációhoz szükséges a `Wire.h` header fájl használata. A Lokátorra feltöltött program `setup()` részében előbb inicializálni kell az I2C buszt. Ehhez a slave módban futó Arduinonak adni kell egy címet (jelen esetben `0x02`), amelynek segítségével a master "hívhatja". Ezután definiálni kell, azt is, hogy milyen szubrutinok fussanak, amikor a master adatot küld vagy adatot kér.
+A két Arduino közötti kommunikációhoz szükséges a `Wire.h` header fájl használata. A Lokátorra feltöltött program `setup()` részében előbb inicializálni kell az I2C buszt. Ehhez a slave módban futó Arduinonak adni kell egy címet (jelen esetben `0x02`), amelynek segítségével a master "hívhatja". Ezután definiálni kell az eseménykezelő rutinokat azaz, hogy milyen eljárások induljanak el amikor a master adatot küld vagy adatot kér.
 
     Wire.begin(0x02);
     Wire.onReceive(adatokFogadasa);
@@ -218,7 +214,7 @@ A központi alegység végzi a motorok vezérlését a távirányítóból és a
 
 ### A központi alegység működésének logikája
 
-Az alegység minden ciklusban megmozdítja az autót a felhasználó utasításának megfelelően, amennyiben a távirányító online van és nincs akadály abban az irányban, amerre mennie kellene. Ha a két feltétel teljesül elfordítja a kormányt, az irányoknak megfelelően be- illetve kikapcsolja a motorvezérlő IC megfelelő lábait majd a meghatározott sebességgel indítja a motort.
+Az alegység minden ciklusban megmozdítja az autót a felhasználó utasításának megfelelően, amennyiben a távirányító online van és nincs akadály abban az irányban, amerre mennie kellene. Ha a két feltétel teljesül elfordítja a kormányt és az iránynak megfelelően be- illetve kikapcsolja a motorvezérlő IC megfelelő lábait majd a meghatározott sebességgel indítja a motort.
 
 A távirányító online állapotát a rádiós adóvevő `radio.available()` függvényének visszatérési értéke mutatja meg. A központi alegység offline állapotúnak tekinti a kontrollert amennyiben egy meghatározott számú cikluson át egyszer sem kap adatot. Azt, hogy hány cikluson át várakozik adatra a központi alegység, a `TIMEOUT` állandó tárolja. A prototípusban ez az érték 100-ra van állítva, ami körülbelül 8 másodpercnyi várakozást jelent.
 
@@ -245,6 +241,105 @@ A jelzést az Arduino-hoz csatlakoztatott piezzo hangkelővel (csipogó) adja le
 
 ### Mozgás
 
-A prototípus kormányát egy SM-S2309S típusszámú szervomotor kezeli. A szervo motor használatához szükséges a `Servo.h` header fájl. A programban egy obijektumot kell létrehozni a szervo motornak, majd meg kell adni, hogy az Arduino melyik lábán küldi az ehhez szükséges vezérlőjelet. (Egy ilyen motor még az Arduino 5 voltos feszültségéről is működtethető de az áramkör védelme érdekében egy plusz kapacitást is beépítettem.)
+A prototípus kormányát egy SM-S2309S típusszámú szervomotor kezeli. A szervo motor használatához szükséges a `Servo.h` header fájl. A programban egy objektumot kell létrehozni a szervo motornak, majd meg kell adni, hogy az Arduino melyik lábán küldi az ehhez szükséges vezérlőjelet. (Egy ilyen motor még az Arduino 5 voltos feszültségéről is működtethető de az áramkör védelme érdekében egy plusz kapacitást is beépítettem.)
 
-A kerék meghajtásáért egy RM-17 típusú egyenáramú áttételes modell motor felel. Ezt egy különálló 9 voltos elem látja el feszültséggel. A vezérlés egy L293DNE motorvezérlő H híd segítségével történik.
+A kerék meghajtásáért egy RM-17 típusú egyenáramú áttételes modell motor felel. Ezt egy különálló 9 voltos elem látja el feszültséggel. A vezérlés egy L293DNE motorvezérlő H híd segítségével történik. A haladás sebessége PWM-mel szabályozható. A H híd Enable lábára, az `analogWrite()` eljárással küldött impulzusok szélességének függvényében változik a motor forgási sebessége.
+
+Az Arduino programjának `loop()` részében semmi más nem történik, mint a `mozgas()` szubrutin hívása, amely előbb lekérdezi a lokátor alegységtől a távolság értékeket majd eltárolja a kontroller által küldött adatokat ami alapján előbb a kormányt állítja végül bekapcsolja a motort.
+
+    void mozgas() {
+        lokatorOlvasasa();
+        kontrollerOlvasasa();
+        kormany.write(kontrollerKormany);
+        analogWrite(MOTOR_ENABLE, sebessegSzamitasa());
+    }
+
+A `sebessegSzamitasa()` függvény először ellenőrzi a kontroller online állapotát. *(És amennyiben a további fejlesztéssel kerül rá gomb, azt is, hogy azt megnyomták-e.)* Ha a kontroller online, akkor az általa küldött 0 és 255 közé eső, a kívánt sebességet reprezentáló adatot áttranszformálja egy -255 és 255 közé eső értékre. A transzformáció eredményeként az eredetileg 0 és 127 közötti értékek -255 és 0 közé fognak esni; míg az eredetileg 127 és 255 közötti értékek 0 és +255 közé kerülnek. **A negatív tartomány a hátramenetet, a pozitív az előrehaladást, a kapott adat abszolútértéke pedig a sebességet reprezentálja.**
+
+Az autó azonban nem indul meg egy bizonyos szint alatti sebességérték esetén. Ezt a szintet a `MIN_SEBESSEG` állandó tárolja, aminek az értéke jelen projektben 100. Az alsó limit bevezetésének két oka van. Egyrészt a PWM-mel vezérelt DC motor bizonyos szint alatt értékelhetetlenül lassan vagy egyáltalán nem mozog, másrészt így a távirányítót tartó kéz akaratlan finom mozgásai nem indítják be a motort.
+
+Mielőtt a függvény visszatérne a sebesség értékével beállítja az irányt a H híd In 1 illetve In 2 lábainak be- illetve kikapcsolásával, majd ellenőrzi, hogy a lokátortól lekért adatok alapján a kívánt irányban nincs-e akadály a megadott távolságon belül. Ezt a távolságot az `AKADALY` állandó tárolja. Ha van akadály, akkor a sebesség értékét nullázza.
+
+    int sebessegSzamitasa() {
+        if (kontrollerGomb == 1 && kontrollerOnline) {
+            int sebesseg = map(kontrollerSebesseg, 0, 255, -255, 255);
+            if (sebesseg < -MIN_SEBESSEG) {
+                digitalWrite(MOTOR_ELORE, LOW);
+                digitalWrite(MOTOR_HATRA, HIGH);
+                if (hatsoLokator < AKADALY) sebesseg = 0;
+                else sebesseg = -sebesseg;
+            }
+            else if (sebesseg > MIN_SEBESSEG) {
+                digitalWrite(MOTOR_ELORE, HIGH);
+                digitalWrite(MOTOR_HATRA, LOW);
+                if (elsoLokator < AKADALY) sebesseg = 0;
+            }
+            else sebesseg = 0;
+            return sebesseg;
+        }
+        else return 0;
+    }
+
+### Az I2C működése a központi alegységben
+
+A központi alegység *master* módban vesz részt a I2C buszon zajló kommunikációban. A lokátorhoz hasonlóan ezen is a program `setup()` részében kell inicializálni ezt a funkiciót a `Wire.begin();` hívással, ám itt nem szükséges címet adni az egységnek és nincsenek eseménykezelő rutinok sem.
+
+A lokátor adatainak lekérésre a `lokatorOlvasása` függvény hívásával történtik. Ennek első lépése az adatkérési szándék jelzése a lokátor számára a `Wire.requestFrom()` hívással, amelyben az eszköz címe mellett azt is jelezni kell, hogy hány bájt adatot kíván fogadni. A foadás végül akkor történik meg, ha a slave eszköz küldi az adatokat. A - jelen prototípus esetében - kétszer 1 bájtnyi adatot a `Wire.read()` függvénnyel olvassa be a két szenzor adatainak tárolására szolgáló változóba.
+
+    void lokatorOlvasasa() {
+        Wire.requestFrom(0x02, 2);
+        if (Wire.available()) {
+            elsoLokator = Wire.read();
+            hatsoLokator = Wire.read();
+        }
+    }
+
+### Áramellátás
+
+A prototípus két alegysége közös feszültségforrásról működik: 4 db AA ceruzaelem látja el az áramköröket. Az elemek egy kapcsolóval ellátott dobozban vannak, amely a panelre forrasztott lábakhoz csatlakozik. A DC motort ettől függetlenül egy 9 voltos elem működteti amelynek pozitív oldalát a H híd 8. lábára, a negatív oldalát az központi alegység földeléséhez kell csatlakoztatni.
+
+## A két alegység összekapcsolása
+
+Azért, hogy a mozgás közben keletkező rezgések, rázkódás ne szakítsa meg az áramköröket a két alegység áramköreinek alkotóelemeit egy közös panelre forrasztottam. A panelre került a motorokat vezérlő központi alegység teljes áramköre és a lokátor alegység szenzorainak csatlakozófelülete is. A panel alján lábakat alakítottam ki, hogy azt vezetékek haználata nélkül közvetlenül lehessen csatlakoztatni az Arduino UNO paneljéhez. Így alköt közös egységet a kocsi két része.
+
+![KicsiKocsi - a központi egység két alegységének összeillesztése](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/alegys%C3%A9gek%20%C3%B6sszeilleszt%C3%A9se.jpg)
+
+Összeillesztés után a két alegység földelése is közös lesz. Az Arduino UNO panelek kialakítása miatt az I2C busz kialakításához szükséges csatlakozók nem szabványos helyen vannak, így azokat külön vezetékkel kell összekapcsolni. Az összekapcsolással így létrejött központi egység paneljének csatlakozói - lásd az alábbi ábrát:
+
+1. "SCL" csatlakozó (ezt kell összekötni a 19. csatlakozóval a panelen)
+2. "SDA" csatlakozó (ezt kell összekötni a 18. csatlakozóval a panelen)
+3. A hátsó ultrahangos távolságmérő "Trigger" csatlakozója
+4. A hátsó ultrahangos távolságmérő "Echo" csatlakozója
+5. A hátsó ultrahangos távolságmérő "Gnd" csatlakozója
+6. A hátsó ultrahangos távolságmérő "Vcc" csatlakozója
+7. Az első ultrahangos távolságmérő "Trigger" csatlakozója
+8. Az első  ultrahangos távolságmérő "Echo" csatlakozója
+9. Az első  ultrahangos távolságmérő "Gnd" csatlakozója
+10. Az első  ultrahangos távolságmérő "Vcc" csatlakozója
+11. A szervo motor "Vcc" csatlakozója
+12. A szervo motor "Signal" csatlakozója
+13. A szervo motor "Gnd" csatlakozója
+14. A DC motor feszültségforrásának '-' oldala
+15. A DC motor feszültségforrásának '+' oldala
+16. A DC motor 2. bemenete (hátramenet)
+17. A DC motor 1. bemenete (előremenet)
+18. "SDA" csatlakozó (ezt kell összekötni a 2. csatlakozóval)
+19. "SCL" csatlakozó (ezt kell összekötni a 1. csatlakozóval)
+20. A panel feszültségforrásának '+' oldala (felső csatlakozó)
+21. A panel feszültségforrásának '-' oldala (alsó csatlakozó)
+
+![A központi egység paneljének catlakozói](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_csatlakozok.jpg)
+
+## További fejlesztési lehetőségek
+
+A kocsi programja egyrészt fel van készítve a távirányító nyomógombbal történő bővítésére. Ha ez megtörténik, akkor tulajdonképpen változtatás nélkül alkalmas az újítás fogadására. Elképzelhető további fejlesztés annak érdekében, hogy ne csak a központi egység tudjon jelezni, abban az esetben, ha megszakadt a kapcsolata a távirányítóval, hanem legyen visszafelé irányuló adatküldés is, így a távirányítón található LED is jelezheti, hogy online van-e.
+
+A központi egység WiFi modullal történő kiegészítése esetén az adatokat küldhetne egy internetes adatbázisba a működési paramétereivel. Erre a lokátor modul fejlesztése jelenthet megoldást.
+
+# Az alváz
+
+Az alváz felépítéséhez, játékboltokban kapható egyszerű fém építőjáték elemeit használtam fel.
+
+![KicsiKocsi - fém építőjáték az alvázhoz](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/f%C3%A9m%C3%A9p%C3%ADt%C5%91.jpg)
+
+Két kocsi a kormányművén helyen tartalmaz olyan illesztéseket, amelyeknek el kell fordulniuk egymáshoz képest. Az elfordulás miatt az anyák e-két helyen kilazulhatnak, ezért ezeket önzáró anyával szereltem.
