@@ -3,7 +3,7 @@
 # Tartalom
 
 1. [Távirányító](#távirányító)
-  - [Felépítése, kapcsolási rajz](#felépítése)
+  - [Felépítése, kapcsolási rajz](#a-távirányító-felépítése)
     - [Giroszkóp: MPU6050](#giroszkóp)
     - [Adóvevő: nRF24L01](#adóvevő)
   - [Áramellátás, áramköri lap](#áramellátás)
@@ -13,7 +13,7 @@
 
 A kontrollerrel kapcsolatos célkitűzéseim: kézmozdulatokkal lehessen vezérelni, a mérete ne legyen (számottevően) nagyobb annál, mint ami a tenyeremben elfér és hogy vezeték nélkül csatlakozzon a központi egységhez. 
 
-## Felépítése
+## A távirányító felépítése
 
 - Arduino Nano
 - MPU6050 (gyorsulásmérő és giroszkóp)
@@ -24,7 +24,10 @@ A kontrollerrel kapcsolatos célkitűzéseim: kézmozdulatokkal lehessen vezére
 
 Program: [taviranyito.ino](https://github.com/theqbz/kicsikocsi/blob/master/taviranyito.ino)
 
-![https://github.com/theqbz/kicsikocsi/blob/master/rajzok/T%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_schem.jpg](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/T%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_schem.jpg)
+![KicsiKocsi - a távirányító kapcsolási rajza](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/T%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_schem.jpg)
+
+![KicsiKocsi - a távirányító áramköre próbapanelen](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/t%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_bb2.jpg)
+
 
 ### Giroszkóp
 
@@ -112,4 +115,61 @@ A távirányító paneljén található még egy LED fényforrás illetve a beme
 Jelenleg a távirányítóval tett miden mozdulat vezérlésként értelmeződik a központi egységben. Ugyanakkor kényelmesebb lehet a használat, ha az ember időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
 
 # Kocsi
+
+A központi egységgel kapcsolatban az alábbi célkitűzéseket fogalmaztam meg: a fizikai, mechanikai megvalósítás minél egyszerűbb legyen (ne kelljen például differenciálművet építeni), valamilyen módon kommunikáljon a felhasználóval, továbbá, hogy ne csak a motorokat vezérelje a távirányító utasításai alapján hanem önmaga is érzékelje a környezetét.
+
+## A kocsi felépítése
+
+A kocsi áramköre megvalósítható lett volna egyetlen Arduino használatával is de azért, hogy kitapasztaljam, hogyan lehet két Arduino közvetlen kommunikációját megvalósítani (pl. rádiós jeladó nélkül) két alegységre bontottam: az egyik a "lokátor alegység" a másik a "központi alegység".
+
+- Arduino Nano (központi alegység)
+- Arduino UNO R3 (lokátor alegység)
+- nRF24L01 (2.4GHz adóvevő modul)
+- HC-SR04 ×2 (ultrahangos távolságérzékelő)
+- L293DNE (H híd, motor vezérlő)
+- SM-S2309S (szervó motor)
+- RM-17 (áttételes DC motor)
+- Energiaforrások: 4×AA az áramkörhöz, 9V a DC motorhoz
+
+A központi alegység forráskódja: [KpMotor.ino](https://github.com/theqbz/kicsikocsi/blob/master/KpMotor.ino)<br />
+A lokátor alegység forráskódja: [KpLokator.ino](https://github.com/theqbz/kicsikocsi/blob/master/KpLokator.ino) + [Lokator.h](https://github.com/theqbz/kicsikocsi/blob/master/Lokator.h)
+
+![KicsiKocsi - a központi egység kapcsolási rajza](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/%C3%9AjK%C3%B6zpont_schem.png)
+
+![KicsiKocsi - a központi egység áramköre próbapanelen](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_bb.jpg)
+
+Az alváz felépítéséhez, játékboltokban kapható egyszerű fém építőjáték elemeit használtam fel.
+
+![KicsiKocsi - fém építőjáték az alvázhoz](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/f%C3%A9m%C3%A9p%C3%ADt%C5%91.jpg)
+
+## Lokátor
+
+A kocsi lokátor részébe delegáltam azt a feladatot, hogy a jármű érzékelje a környezetében lévő akadályokat. A lokátor adatai alapján a központi egység felülbírálhatja a távirányítótól érkező utasításokat, hogy ne menjen neki az akadályoknak. A lokátort egy Arduino UNO R3 mikrokontroller vezérli.
+
+A távolság méréséhez elől és hátul egy-egy HC-SR04 típusú ultrahangos szenzort használtam. A szenzor működésének lényege, hogy visszahallgatja az általa keltett rövid hangimpulzusokat és méri, hogy mennyi idő telt el a kibocsátás és a visszhang között. A mért adatból a hang terjedési sebességének ismeretében meghatározható a szenzor előtt lévő szilárd tárgy távolsága.
+
+A mérés folyamata a prototípus kódjában a `Lokátor` objektum `meres()` függvényének hívásával zajlik:
+
+    long Lokator::meres() {
+        if (meresekSzama < OSSZES_MINTAVETEL) meresekSzama++;
+        digitalWrite(_triggerPin, LOW);
+        delayMicroseconds(2);
+        digitalWrite(_triggerPin, HIGH);
+        delayMicroseconds(10);
+        digitalWrite(_triggerPin, LOW);
+        return pulseIn(_echoPin, HIGH);
+    }
+
+A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. A mérési hibák kiküszöbölésére a lokátor folyamatosan mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlagszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani.
+
+    long Lokator::atlagSzamitasa()
+    {
+        meresekEredmenye[meresID] = meres();
+        if (meresID + 1 < OSSZES_MINTAVETEL) meresID++;
+        else meresID = 0;
+        long meresekAtlaga = 0.0;
+        for (int i = 0; i < meresekSzama; i++) meresekAtlaga += meresekEredmenye[i];
+        meresekAtlaga /= meresekSzama;
+        return meresekAtlaga;
+    }
 
