@@ -21,7 +21,7 @@ Program: [taviranyito.ino](https://github.com/theqbz/kicsikocsi/blob/master/tavi
 
 A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át és az I2C protokoll segítségével kommunikál az Arduinova, ehhez SDA illetve SCL lábakat kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl haszálata.
 
-> **Valamilyen – számomra rejtélyes – okból kifolyólag a giroszkóp és a gyorsulásmérő adatok felcserélődtek**
+> **Valamilyen – számomra rejtélyes – okból kifolyólag a giroszkóp és a gyorsulásmérő adatokat tároló változók nevei felcserélődtek**
 > valahol a modulban, vagy a hozzá megírt header fájl kódjában.
 > Kísérletezés közben azt tapasztaltam, hogy a „gyroscope” és a rá utaló elnevezések helyett
 > az „accelerometer”-re utaló elnevezésű változókból lehet kinyerni a szögelfordulás adatait.
@@ -66,7 +66,7 @@ A hirtelen mozdulatok okozta kilengések szűrésére a `constrain()` függvény
     int cAy = constrain(nyAy, YminNyers, YmaxNyers);
     int cAz = constrain(nyAz, YminNyers, YmaxNyers);
 
-Az így konszolidált értékeket a `map()` függvénnyel tömörítem a kívánt tartományba. A tömörítéssel egyrészt csökkenthető az értékek hirtelen ingadozása, másrészt az adatok így elférnek egy `byte` típusú változóban, amelyet a rádiós kapcsolattal továbbíthatunk.
+Az így konszolidált értékeket a `map()` függvénnyel transzformálom a kívánt tartományba. A tömörítéssel egyrészt csökkenthető az értékek hirtelen ingadozása, másrészt így az adatok elférnek 1 byte-on - amennyiben a kimeneti értékek 0 és 255 közé esnek. A byte változót a rádiós kapcsolattal továbbíthatjuk a központi egységre.
 
     csomag[0] = map(cAx, XminNyers, XmaxNyers, minSeb, maxSeb);
     csomag[1] = map(cAy, YminNyers, YmaxNyers, minSzog, maxSzog);
@@ -75,4 +75,27 @@ Az így konszolidált értékeket a `map()` függvénnyel tömörítem a kíván
 
 A kontroller vezetékek helyett rádiós kapcsolattal juttatja el a motort és a kormányt vezérlő adatokat a kocsinak. Erre a célra egy nRF24L01 típusú rádiós adóvevőt választottam. A 2,4 GHz-es sávot használó modulhoz nem szükséges külső antenna, mert azt a nyákra forrasztották. A modul az SPI interfészt használja az Arduino-val való kommunikációra. Használatához szükséges az SPI.h, RF24.h és az nRF24L01.h header fájlokra. 
 
-*A modul 3,3 V fesztülségen működik*, ezért az Arduino 3,3 voltos kimenetére kell csatlakoztatni. A működtetéséhez összesen 5 kimenetet használ az Arduino-n, az SPI interfész 11-13 digitális pineket mindenképpen valamint emellett még két szabadon választott digitális lábat igényel.
+*A modul 3,3 V feszültségen működik*, ezért az Arduino 3,3 voltos kimenetére kell csatlakoztatni. A működtetéséhez összesen 5 kimenetet használ az Arduino-n, az SPI interfész a 11-13 digitális pineket mindenképpen használja, emellett még két szabadon választott digitális lábat igényel. Az adóvevő, utóbbi két pin megadásával hozható létre a programban.
+
+    RF24 radio(RfCE, RfCS);
+
+Az Arduinora feltöltött program `setup()` részében inicializálni kell az adóvevőt majd definiálni az eszköz címét küldésre és fogadásra valamint opcionálisan beállítható például a rádió adóteljesítménye is.
+
+    radio.begin();
+    radio.openWritingPipe(cim);
+    radio.setPALevel(RF24_PA_MIN);
+
+A távirányító minden futási ciklus végén elküldi a giroszkóp feldolgozott adatait a központ felé. Ehhez *adó* módba kell kapcsolni a rádiót, majd a `write` függvény meghívásával a megadott adatcsomagot el lehet küldeni.
+
+    radio.stopListening();
+    radio.write(&csomag, sizeof(csomag));
+
+A `stopListening()` függvényt - amennyiben a rádió egyáltalán nem fogad adatokat - elegendő lenne egyszer meghívni, például a `setup()`-ban.
+
+### Áramellátás, áramköri lap
+
+A KicsiKocsi kontrollere a prototípusban 4 db AA ceruzaelemről, tehát 6 V feszültségről működik. Az elemek egy kapcsolóval ellátott dobozban vannak, amely a panelre forrasztott lábakhoz csatlakozik. Az áramkört alkotó elemeket az Arduino Nano-val együtt egy prototípus nyáklapra forrasztottam, hogy használat közben ne kelljen vigyázni a rögzítetlen szenzorokra és vezetékekre.
+
+### További fejlesztési lehetőségek
+
+A távirányító paneljén található még egy LED fényforrás illetve a bemeneti csatlakozók mellett még két csatlakozási lehetőség. Jelenleg egyik sincs aktívan használatban. Arra szolgálnak, hogy később egy nyomógombot lehessen szerelni a prototípusra - ahogy az egyébként a fenti kapcsolási rajzon is látható. A tervek szerint az autó csak akkor hajtaná végre a távirányító utasításait, ha a gomb le van nyomva. Jelenleg a távirányító miden mozdítását jelként értelmezi a központi egység, de kényelmesebb lehet a használat, ha az ember használat közben időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
