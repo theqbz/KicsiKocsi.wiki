@@ -291,7 +291,7 @@ Azért, hogy a mozgás közben keletkező rezgések, rázkódás ne szakítsa me
 
 ![KicsiKocsi - a központi egység két alegységének összeillesztése](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/alegys%C3%A9gek%20%C3%B6sszeilleszt%C3%A9se.jpg)
 
-Összeillesztés után a két alegység földelése is közös lesz. Az Arduino UNO panelek kialakítása miatt az I2C busz kialakításához szükséges csatlakozók nem szabványos helyen vannak, így azokat külön vezetékkel kell összekapcsolni. Az összekapcsolással így létrejött központi egység paneljének csatlakozói:
+Összeillesztés után a két alegység földelése is közös lesz. Az Arduino UNO panelek kialakítása miatt az I2C kommunikációhoz szükséges SCL és SDA csatlakozók a túloldali pinekhez képest nem szabványos helyen vannak, így azokat külön vezetékkel kell összekapcsolni. Az összekapcsolással így létrejött központi egység paneljének csatlakozói:
 
 ![A központi egység paneljének catlakozói](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_csatlakozok.jpg)
 
