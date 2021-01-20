@@ -1,14 +1,5 @@
 **A „KicsiKocsi” projekt célja egy programozható mikrokontrollerre épített, kézmozdulatokkal vezérelhető, távirányítós autó létrehozása volt. A prototípus két fő egységből áll: a távirányító (kontroller) és a jármű (központi egység). Az áramkörök mindkét egységben Arduino fejlesztőplatformokra épülnek.**
 
-# Tartalom
-
-1. [Távirányító](#távirányító)
-  - [Felépítése, kapcsolási rajz](#a-távirányító-felépítése)
-    - [Giroszkóp: MPU6050](#giroszkóp)
-    - [Adóvevő: nRF24L01](#adóvevő)
-  - [Áramellátás, áramköri lap](#áramellátás)
-2. [Kocsi](#kocsi)
-
 # Távirányító
 
 A kontrollerrel kapcsolatos célkitűzéseim: kézmozdulatokkal lehessen vezérelni, a mérete ne legyen (számottevően) nagyobb annál, mint ami a tenyeremben elfér és hogy vezeték nélkül csatlakozzon a központi egységhez. 
