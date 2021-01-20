@@ -109,7 +109,7 @@ A KicsiKocsi kontrollere a prototípusban 4 db AA ceruzaelemről, tehát 6 V fes
 
 A távirányító paneljén található még egy LED fényforrás illetve a bemeneti csatlakozók mellett még két csatlakozási lehetőség. Jelenleg egyik sincs aktívan használatban. Arra szolgálnak, hogy később egy nyomógombot lehessen szerelni a prototípusra - ahogy az egyébként a fenti kapcsolási rajzon is látható. A tervek szerint az autó csak akkor hajtaná végre a távirányító utasításait, ha a gomb le van nyomva.
 
-Jelenleg a távirányító miden mozdítását jelként értelmezi a központi egység, de kényelmesebb lehet a használat, ha az ember használat közben időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
+Jelenleg a távirányítóval tett miden mozdulat vezérlésként értelmeződik a központi egységben. Ugyanakkor kényelmesebb lehet a használat, ha az ember időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
 
 # 2. Kocsi
 
