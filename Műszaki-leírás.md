@@ -160,7 +160,7 @@ A mérés folyamata a prototípus kódjában a `Lokátor` objektum `meres()` fü
         return pulseIn(_echoPin, HIGH);
     }
 
-A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. A mérési hibák kiküszöbölésére a lokátor folyamatosan mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlagszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani.
+A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. Ezen "tüskék" kisimítása érdekében a lokátor mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlag kiszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani.
 
     long Lokator::atlagSzamitasa()
     {
