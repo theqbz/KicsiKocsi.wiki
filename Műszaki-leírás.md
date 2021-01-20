@@ -9,7 +9,7 @@
   - [Áramellátás, áramköri lap](#áramellátás)
 2. [Kocsi](#kocsi)
 
-# 1. Távirányító
+# Távirányító
 
 A kontrollerrel kapcsolatos célkitűzéseim: kézmozdulatokkal lehessen vezérelni, a mérete ne legyen (számottevően) nagyobb annál, mint ami a tenyeremben elfér és hogy vezeték nélkül csatlakozzon a központi egységhez. 
 
@@ -111,5 +111,5 @@ A távirányító paneljén található még egy LED fényforrás illetve a beme
 
 Jelenleg a távirányítóval tett miden mozdulat vezérlésként értelmeződik a központi egységben. Ugyanakkor kényelmesebb lehet a használat, ha az ember időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
 
-# 2. Kocsi
+# Kocsi
 
