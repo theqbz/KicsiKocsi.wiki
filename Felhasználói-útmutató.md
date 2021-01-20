@@ -1,10 +1,10 @@
 **A „kicsikocsi” egy kézmozdulatokkal vezérelhető, vezeték nélküli távirányítós jármű prototípusa. A prototípus egy projektmunka eredménye, amelyet a Széchenyi István Egyetem Mikroelektromechanikai rendszerek elnevezésű tárgy teljesítéséhez kellett megvalósítani a 2020/21-es tanév, őszi félévében.**
 
-A prototípus két különálló részből áll: a jármű és a kézbe vehető távirányító. A távirányítóban lévő giroszkóp érzékeli, hogy az eszközt milyen irányba döntötték meg - ennek segítségével mozgatható a kocsi. Előre döntve előre, hátra döntve hátra indul el, a kormánymozdulatokat a jobbra illetve balra döntés mértéke határozza meg.
+A prototípus két különálló részből áll: a jármű és a kézbe vehető távirányító. A távirányító giroszkópja érzékeli, hogy az eszközt milyen irányba döntötték meg, aminek ennek segítségével mozgatható a kocsi. Előre döntve előre, hátra döntve hátra indul el, a kormánymozdulatokat a jobbra illetve balra döntés mértéke határozza meg.
 
-A központ ultrahangos érzékelői folyamatosan ellenőrzik, hogy a kocsi előtt és mögött milyen távolságra van akadály. Ahhoz, hogy a kocsi álló helyzetből elinduljon, a legközelebbi akadálytól 20 centiméternél nagyobb távolságnál kell lennie. Menet közben a motor leáll, ha 20 centiméteres távolságon belülre kerül egy akadály. _(A távolsági adatok átlagolása miatt a kocsi 20 centiméternél közelebb is kerülhet egy akadályhoz mielőtt a motor megáll.)_
+A központ ultrahangos érzékelői folyamatosan ellenőrzik, hogy a kocsi előtt és mögött milyen távolságra van akadály. Ahhoz, hogy a kocsi álló helyzetből elinduljon, a legközelebbi akadálytól 20 centiméternél nagyobb távolságnál kell lennie. Menet közben a motor leáll, ha 20 centiméteres távolságon belülre kerül egy akadály. _(Lendülettől függően a kocsi 20 centiméternél közelebb is kerülhet egy akadályhoz mielőtt a motor megáll.)_
 
-Az autó a rajta található csipogó (piezzo hangkeltő) segítségével küld értesítést arról, hogy élő-e a kapcsolata a távirányítóval. Ha a központ elveszíti a kapcsolatot a távirányítóval, akkor kb. 8 másodpercenként jelzést ad le egészen addig, amíg a távirányító újra online állapotba kerül. Utóbbit ennek megtörténtekor egyetlen hangjelzéssel nyugtázza. 
+Az autó a rajta található csipogó (piezzo hangkeltő) segítségével küld értesítést arról, hogy élő-e a kapcsolata a távirányítóval. Ha a központ elveszíti a kapcsolatot a távirányítóval, akkor kb. 8 másodpercenként jelzést ad egészen addig, amíg a távirányító újra online állapotba kerül. Utóbbit ennek megtörténtekor egyetlen hangjelzéssel nyugtázza. 
 
 ### Áramellátás, csatlakozók
 
@@ -27,4 +27,3 @@ Magasság: kb. 15 cm
 Hosszúság: 7 cm<br />
 Szélesség: 7 cm<br />
 Magasság: 4 cm
-
