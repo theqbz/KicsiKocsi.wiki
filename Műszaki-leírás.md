@@ -31,7 +31,7 @@ Program: [taviranyito.ino](https://github.com/theqbz/kicsikocsi/blob/master/tavi
 
 ### Giroszkóp
 
-A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át és az I2C protokoll segítségével kommunikál az Arduinova, ehhez SDA illetve SCL lábakat kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl haszálata.
+A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át amit az I2C protokoll segítségével lehet kiolvasni. I2C kommunikációhoz az Arduino és a modul SDA illetve SCL lábait kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl haszálata.
 
 > **Valamilyen – számomra rejtélyes – okból kifolyólag a giroszkóp és a gyorsulásmérő adatokat tároló változók nevei felcserélődtek**
 > valahol a modulban, vagy a hozzá megírt header fájl kódjában.
@@ -78,16 +78,16 @@ A hirtelen mozdulatok okozta kilengések szűrésére a `constrain()` függvény
     int cAy = constrain(nyAy, YminNyers, YmaxNyers);
     int cAz = constrain(nyAz, YminNyers, YmaxNyers);
 
-Az így konszolidált értékeket a `map()` függvénnyel transzformálom a kívánt tartományba. A tömörítéssel egyrészt csökkenthető az értékek hirtelen ingadozása, másrészt így az adatok elférnek 1 byte-on - amennyiben a kimeneti értékek 0 és 255 közé esnek. A byte változót a rádiós kapcsolattal továbbíthatjuk a központi egységre.
+Az így konszolidált értékeket a `map()` függvénnyel transzformálom a kívánt tartományba. A tömörítéssel egyrészt csökkenthető az értékek ingadozása, amit az adatok szórása okoz, másrészt így az adatok elférnek 1 byte-on - amennyiben a kimeneti értékeket 0 és 255 között határozzuk meg. A byte változót a rádiós kapcsolattal továbbíthatjuk a központi egységre.
 
     csomag[0] = map(cAx, XminNyers, XmaxNyers, minSeb, maxSeb);
     csomag[1] = map(cAy, YminNyers, YmaxNyers, minSzog, maxSzog);
 
 ### Adóvevő
 
-A kontroller vezetékek helyett rádiós kapcsolattal juttatja el a motort és a kormányt vezérlő adatokat a kocsinak. Erre a célra egy nRF24L01 típusú rádiós adóvevőt választottam. A 2,4 GHz-es sávot használó modulhoz nem szükséges külső antenna, mert azt a nyákra forrasztották. A modul az SPI interfészt használja az Arduino-val való kommunikációra. Használatához szükséges az SPI.h, RF24.h és az nRF24L01.h header fájlokra. 
+A kontroller vezetékek helyett rádiós kapcsolattal juttatja el a motort és a kormányt vezérlő adatokat a kocsinak. Erre a célra egy nRF24L01 típusú rádiós adóvevőt választottam. A 2,4 GHz-es sávot használó modulhoz nem szükséges külső antenna, mert azt a nyákra forrasztották. A modul az SPI interfészt használja az Arduino-val való kommunikációra. Használatához szükség van az SPI.h, RF24.h és az nRF24L01.h header fájlokra. 
 
-*A modul 3,3 V feszültségen működik*, ezért az Arduino 3,3 voltos kimenetére kell csatlakoztatni. A működtetéséhez összesen 5 kimenetet használ az Arduino-n, az SPI interfész a 11-13 digitális pineket mindenképpen használja, emellett még két szabadon választott digitális lábat igényel. Az adóvevő, utóbbi két pin megadásával hozható létre a programban.
+*A modul 3,3 V feszültségen működik*, ezért az Arduino 3,3 voltos kimenetére kell csatlakoztatni. A működtetéséhez összesen 5 kimenetet használ az Arduino-n, az SPI interfész a 11-13 digitális pineket mindenképpen használja, emellett még két szabadon választott digitális lábat igényel. Az adóvevő objektum, utóbbi két pin megadásával hozható létre a programban.
 
     RF24 radio(RfCE, RfCS);
 
@@ -108,6 +108,8 @@ A `stopListening()` függvényt - amennyiben a rádió egyáltalán nem fogad ad
 
 A KicsiKocsi kontrollere a prototípusban 4 db AA ceruzaelemről, tehát 6 V feszültségről működik. Az elemek egy kapcsolóval ellátott dobozban vannak, amely a panelre forrasztott lábakhoz csatlakozik. Az áramkört alkotó elemeket az Arduino Nano-val együtt egy prototípus nyáklapra forrasztottam, hogy használat közben ne kelljen vigyázni a rögzítetlen szenzorokra és vezetékekre.
 
+![KicsiKocsi - a távirányító](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/kicsikocsi3.jpg)
+
 ## További fejlesztési lehetőségek
 
 A távirányító paneljén található még egy LED fényforrás illetve a bemeneti csatlakozók mellett még két csatlakozási lehetőség. Jelenleg egyik sincs aktívan használatban. Arra szolgálnak, hogy később egy nyomógombot lehessen szerelni a prototípusra - ahogy az egyébként a fenti kapcsolási rajzon is látható. A tervek szerint az autó csak akkor hajtaná végre a távirányító utasításait, ha a gomb le van nyomva.
@@ -122,14 +124,18 @@ A központi egységgel kapcsolatban az alábbi célkitűzéseket fogalmaztam meg
 
 A kocsi áramköre megvalósítható lett volna egyetlen Arduino használatával is de azért, hogy kitapasztaljam, hogyan lehet két Arduino közvetlen kommunikációját megvalósítani (pl. rádiós jeladó nélkül) két alegységre bontottam: az egyik a "lokátor alegység" a másik a "központi alegység".
 
-- Arduino Nano (központi alegység)
-- Arduino UNO R3 (lokátor alegység)
-- nRF24L01 (2.4GHz adóvevő modul)
+**Lokátor alegység:**
+- Arduino UNO R3
 - HC-SR04 ×2 (ultrahangos távolságérzékelő)
+
+**Központi alegység:**
+- Arduino Nano (központi alegység)
+- nRF24L01 (2.4GHz adóvevő modul)
 - L293DNE (H híd, motor vezérlő)
 - SM-S2309S (szervó motor)
 - RM-17 (áttételes DC motor)
-- Energiaforrások: 4×AA az áramkörhöz, 9V a DC motorhoz
+
+- Energiaforrások: 4×AA a két egység áramköreihez és 9V a DC motorhoz
 
 A központi alegység forráskódja: [KpMotor.ino](https://github.com/theqbz/kicsikocsi/blob/master/KpMotor.ino)<br />
 A lokátor alegység forráskódja: [KpLokator.ino](https://github.com/theqbz/kicsikocsi/blob/master/KpLokator.ino) + [Lokator.h](https://github.com/theqbz/kicsikocsi/blob/master/Lokator.h)
@@ -142,11 +148,20 @@ Az alváz felépítéséhez, játékboltokban kapható egyszerű fém építőj�
 
 ![KicsiKocsi - fém építőjáték az alvázhoz](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/f%C3%A9m%C3%A9p%C3%ADt%C5%91.jpg)
 
-## Lokátor
+## Lokátor alegység
 
-A kocsi lokátor részébe delegáltam azt a feladatot, hogy a jármű érzékelje a környezetében lévő akadályokat. A lokátor adatai alapján a központi egység felülbírálhatja a távirányítótól érkező utasításokat, hogy ne menjen neki az akadályoknak. A lokátort egy Arduino UNO R3 mikrokontroller vezérli.
+A kocsi lokátor részébe delegáltam azt a feladatot, hogy a jármű érzékelje a környezetében lévő akadályokat. A lokátor adatai alapján a központi egység felülbírálhatja a távirányítótól érkező utasításokat, hogy ne menjen neki az akadályoknak. A lokátort egy Arduino UNO R3 mikrokontroller vezérli, amely I2C protokollon, *slave* módban csatlakozik a központi alegységhez. 
 
-A távolság méréséhez elől és hátul egy-egy HC-SR04 típusú ultrahangos szenzort használtam. A szenzor működésének lényege, hogy visszahallgatja az általa keltett rövid hangimpulzusokat és méri, hogy mennyi idő telt el a kibocsátás és a visszhang között. A mért adatból a hang terjedési sebességének ismeretében meghatározható a szenzor előtt lévő szilárd tárgy távolsága.
+### A lokátor működésének logikája
+
+A lokátor alegység passzívan várakozik a központi alegységtől érkező kérésre. Kérés esetén válaszként elküldi az első és hátsó távolságmérők átlagolt adataiból, centiméterbe átszámolt értékeket, az alábbi lépések végrehajtásával:
+  1. Egy mérést végez az ultrahangos szenzorral.
+  2. A mérés eredményét egy tömbben tárolja. A tömb mérete megegyezik a mozgóátlag kiszámításához szükséges adatok számával. (Ha az utolsó 3 adatból számolja, akkor a tömb mérete 3.)
+  3. A tömb indexét minden méréskor lépteti, hogy a friss eredménnyel a legrégebbit írja felül. (Az indexet körbe-körbe lépteti, így a tömbben mindig a legfrissebb értékek találhatók.)
+  4. A tömbben lévő adatokból átlagot számít.
+  5. Az átlagból távolságot számít.
+
+A távolság méréséhez elől és hátul egy-egy HC-SR04 típusú ultrahangos szenzort használtam. A szenzor működésének lényege, hogy visszahallgatja az általa keltett rövid hangimpulzusokat és méri, hogy mennyi idő telt el a kibocsátás és a visszhang között. A mért adatból a hang terjedési sebességének ismeretében meghatározható a szenzor előtt lévő szilárd tárgy távolsága a `<mért adat> * 0.034 / 2` képlettel. (Az s = v * t összefüggés alapján)
 
 A mérés folyamata a prototípus kódjában a `Lokátor` objektum `meres()` függvényének hívásával zajlik:
 
@@ -160,10 +175,9 @@ A mérés folyamata a prototípus kódjában a `Lokátor` objektum `meres()` fü
         return pulseIn(_echoPin, HIGH);
     }
 
-A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. Ezen "tüskék" kisimítása érdekében a lokátor mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlag kiszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani.
+A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. Ezen "tüskék" kisimítása érdekében a lokátor mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlag kiszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani. A KicsiKocsi prototípusban 3 mintából számít átlagot a prgoram.
 
-    long Lokator::atlagSzamitasa()
-    {
+    long Lokator::atlagSzamitasa() {
         meresekEredmenye[meresID] = meres();
         if (meresID + 1 < OSSZES_MINTAVETEL) meresID++;
         else meresID = 0;
@@ -173,3 +187,64 @@ A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy
         return meresekAtlaga;
     }
 
+Az átlagból a program a `getTavolsag()` függvényben kiszámolja az adott irányban található legközelebbi tárgy távolságát. Ez a szubrutin akkor fut le, amikor a központi alegység adatot kér a lokátor alegységtől.
+
+    int Lokator::getTavolsag() {
+        return int(atlagSzamitasa() * 0.034 / 2);
+    }
+
+### Az I2C busz működése a Lokátorban
+
+A két Arduino közötti kommunikációhoz szükséges a `Wire.h` header fájl használata. A Lokátorra feltöltött program `setup()` részében előbb inicializálni kell az I2C buszt. Ehhez a slave módban futó Arduinonak adni kell egy címet (jelen esetben `0x02`), amelynek segítségével a master "hívhatja". Ezután definiálni kell, azt is, hogy milyen szubrutinok fussanak, amikor a master adatot küld vagy adatot kér.
+
+    Wire.begin(0x02);
+    Wire.onReceive(adatokFogadasa);
+    Wire.onRequest(adatokKuldese);
+
+Adatok fogadására ebben a prototípusban nem kerül sor, a küldés viszont a kocsi központi egységének minden ciklusában megtörténik egyszer. Utóbbihoz a `Wire.write()` függvény használatos.
+
+
+    void adatokKuldese() {
+        kuldottAdatok[0] = elso.getTavolsag();
+        kuldottAdatok[1] = hatso.getTavolsag();
+        Wire.write(kuldottAdatok, sizeof(kuldottAdatok));
+    }
+
+> Az Arduino programjának `loop()` részében ebben az esetben nincs szükség különösebben semmire, a prototípus viszont tartalmaz egy egyszerű időmérőt, amit a fejlesztés során használtam annak mérésére, hogy tudjam milyen sebességgel fut a program.
+
+## Központi alegység
+
+A központi alegység végzi a motorok vezérlését a távirányítóból és a lokátor alegységből beérkező adatok alapján továbbá ez valósítja meg a felhasználóval való kezdetleges kommunikációt is. Az alegységet egy Arduino Nano működteti.
+
+### A központi alegység működésének logikája
+
+Az alegység minden ciklusban megmozdítja az autót a felhasználó utasításának megfelelően, amennyiben a távirányító online van és nincs akadály abban az irányban, amerre mennie kellene. Ha a két feltétel teljesül elfordítja a kormányt, az irányoknak megfelelően be- illetve kikapcsolja a motorvezérlő IC megfelelő lábait majd a meghatározott sebességgel indítja a motort.
+
+A távirányító online állapotát a rádiós adóvevő `radio.available()` függvényének visszatérési értéke mutatja meg. A központi alegység offline állapotúnak tekinti a kontrollert amennyiben egy meghatározott számú cikluson át egyszer sem kap adatot. Azt, hogy hány cikluson át várakozik adatra a központi alegység, a `TIMEOUT` állandó tárolja. A prototípusban ez az érték 100-ra van állítva, ami körülbelül 8 másodpercnyi várakozást jelent.
+
+Minden alkalommal, amikor kapcsolat nélkül eltelik a megadott számú ciklus a `nincsKapcsolat()` szubrutin hívásával a kocsi jelzést küld a használójának.
+
+    void nincsKapcsolat() {
+        tone(PIEZZO, 1000, 40);
+        delay(100);
+        tone(PIEZZO, 880, 20);
+        delay(100);
+        tone(PIEZZO, 880, 20);
+        kontrollerOnline = false;
+        kontrollerOfflineTimer = 0;
+    }
+
+A jelzést az Arduino-hoz csatlakoztatott piezzo hangkelővel (csipogó) adja le, amely a `tone()` eljárással használható. Az offline állapotot egy 1000 majd két 880 hertzes hang jelzi. Ha a távirányító online állapotba kerül az alegység a `lettKapcsolat()` szubrutin egyszeri hívásával ad visszajelzést.
+
+    void lettKapcsolat() {
+        tone(PIEZZO, 880, 40);
+        delay(250);
+        tone(PIEZZO, 1760, 40);
+        kontrollerOnline = true;
+    }
+
+### Mozgás
+
+A prototípus kormányát egy SM-S2309S típusszámú szervomotor kezeli. A szervo motor használatához szükséges a `Servo.h` header fájl. A programban egy obijektumot kell létrehozni a szervo motornak, majd meg kell adni, hogy az Arduino melyik lábán küldi az ehhez szükséges vezérlőjelet. (Egy ilyen motor még az Arduino 5 voltos feszültségéről is működtethető de az áramkör védelme érdekében egy plusz kapacitást is beépítettem.)
+
+A kerék meghajtásáért egy RM-17 típusú egyenáramú áttételes modell motor felel. Ezt egy különálló 9 voltos elem látja el feszültséggel. A vezérlés egy L293DNE motorvezérlő H híd segítségével történik.
