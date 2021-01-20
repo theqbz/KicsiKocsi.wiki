@@ -31,15 +31,11 @@ Program: [taviranyito.ino](https://github.com/theqbz/kicsikocsi/blob/master/tavi
 
 ### Giroszkóp
 
-A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át amit az I2C protokoll segítségével lehet kiolvasni. I2C kommunikációhoz az Arduino és a modul SDA illetve SCL lábait kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl haszálata.
+A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át amit az I2C protokoll segítségével lehet kiolvasni. I2C kommunikációhoz az Arduino és a modul SDA illetve SCL lábait kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl használata.
 
-> **Valamilyen – számomra rejtélyes – okból kifolyólag a giroszkóp és a gyorsulásmérő adatokat tároló változók nevei felcserélődtek**
-> valahol a modulban, vagy a hozzá megírt header fájl kódjában.
-> Kísérletezés közben azt tapasztaltam, hogy a „gyroscope” és a rá utaló elnevezések helyett
-> az „accelerometer”-re utaló elnevezésű változókból lehet kinyerni a szögelfordulás adatait.
-> A kicsikocsi távirányítójának kódjában ezért tűnhet úgy, mintha tévesen a gyorsulásmérő adataival számolna.
+> A távirányítójának programjában úgy tűnhet, mintha tévesen a gyorsulásmérő adataival számolna a giroszkóp helyett. Sajnos az MPU6050 implementációjában (vagy a szenzorban?) felcserélődött a két változó értéke - lásd a dokumentáció végén "A fejlesztés során felmerült problémák" részben.
 
-Az MPU6050 modul nyers mérési adatait a tényleges felhasználása előtt korrigálni kell, a kalibráció során kapott értékekkel. Ez a `setup()` futtatásakor a kicsikocsi kontollere a `GiroOffset` függvény hívásával teszi meg.
+Az MPU6050 modul nyers mérési adatait a tényleges felhasználása előtt korrigálni kell, a kalibráció során kapott értékekkel. Ez a `setup()` futtatásakor a KicsiKocsi kontrollere a `GiroOffset` függvény hívásával teszi meg.
 
     void GiroOffset() {
         giroszkop.setXAccelOffset(-549);
@@ -171,7 +167,7 @@ A mérés folyamata a prototípus kódjában a `Lokátor` objektum `meres()` fü
         return pulseIn(_echoPin, HIGH);
     }
 
-A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. Ezen "tüskék" kisimítása érdekében a lokátor mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlag kiszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani. A KicsiKocsi prototípusban 3 mintából számít átlagot a prgoram.
+A szenzorral való kísérletezés közben azt tapasztaltam, hogy időnként egy-egy kiugró érték kerül a mérési adatok közé. Ezen "tüskék" kisimítása érdekében a lokátor mozgóátlagot számol a begyűjtött adatokból. Az, hogy visszamenőleg hány értéket vegyen figyelembe az átlag kiszámításnál, a `OSSZES_MINTAVETEL` állandóval lehet definiálni. Ezt az értéket a felhasználók nem tudják módosítani. A KicsiKocsi prototípusban 3 mintából számít átlagot a program.
 
     long Lokator::atlagSzamitasa() {
         meresekEredmenye[meresID] = meres();
@@ -284,7 +280,7 @@ Mielőtt a függvény visszatérne a sebesség értékével beállítja az irán
 
 A központi alegység *master* módban vesz részt a I2C buszon zajló kommunikációban. A lokátorhoz hasonlóan ezen is a program `setup()` részében kell inicializálni ezt a funkiciót a `Wire.begin();` hívással, ám itt nem szükséges címet adni az egységnek és nincsenek eseménykezelő rutinok sem.
 
-A lokátor adatainak lekérésre a `lokatorOlvasása` függvény hívásával történtik. Ennek első lépése az adatkérési szándék jelzése a lokátor számára a `Wire.requestFrom()` hívással, amelyben az eszköz címe mellett azt is jelezni kell, hogy hány bájt adatot kíván fogadni. A foadás végül akkor történik meg, ha a slave eszköz küldi az adatokat. A - jelen prototípus esetében - kétszer 1 bájtnyi adatot a `Wire.read()` függvénnyel olvassa be a két szenzor adatainak tárolására szolgáló változóba.
+A lokátor adatainak lekérésre a `lokatorOlvasása` függvény hívásával történik. Ennek első lépése az adatkérési szándék jelzése a lokátor számára a `Wire.requestFrom()` hívással, amelyben az eszköz címe mellett azt is jelezni kell, hogy hány bájt adatot kíván fogadni. A fogadás végül akkor történik meg, ha a slave eszköz küldi az adatokat. A - jelen prototípus esetében - kétszer 1 bájt adatot a `Wire.read()` függvénnyel olvassa be a két szenzor adatainak tárolására szolgáló változóba.
 
     void lokatorOlvasasa() {
         Wire.requestFrom(0x02, 2);
@@ -300,11 +296,13 @@ A prototípus két alegysége közös feszültségforrásról működik: 4 db AA
 
 ## A két alegység összekapcsolása
 
-Azért, hogy a mozgás közben keletkező rezgések, rázkódás ne szakítsa meg az áramköröket a két alegység áramköreinek alkotóelemeit egy közös panelre forrasztottam. A panelre került a motorokat vezérlő központi alegység teljes áramköre és a lokátor alegység szenzorainak csatlakozófelülete is. A panel alján lábakat alakítottam ki, hogy azt vezetékek haználata nélkül közvetlenül lehessen csatlakoztatni az Arduino UNO paneljéhez. Így alköt közös egységet a kocsi két része.
+Azért, hogy a mozgás közben keletkező rezgések, rázkódás ne szakítsa meg az áramköröket a két alegység áramköreinek alkotóelemeit egy közös panelre forrasztottam. A panelre került a motorokat vezérlő központi alegység teljes áramköre és a lokátor alegység szenzorainak csatlakozófelülete is. A panel alján lábakat alakítottam ki, hogy azt vezetékek használata nélkül közvetlenül lehessen csatlakoztatni az Arduino UNO paneljéhez. Így alkot közös egységet a kocsi két része.
 
 ![KicsiKocsi - a központi egység két alegységének összeillesztése](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/alegys%C3%A9gek%20%C3%B6sszeilleszt%C3%A9se.jpg)
 
-Összeillesztés után a két alegység földelése is közös lesz. Az Arduino UNO panelek kialakítása miatt az I2C busz kialakításához szükséges csatlakozók nem szabványos helyen vannak, így azokat külön vezetékkel kell összekapcsolni. Az összekapcsolással így létrejött központi egység paneljének csatlakozói - lásd az alábbi ábrát:
+Összeillesztés után a két alegység földelése is közös lesz. Az Arduino UNO panelek kialakítása miatt az I2C busz kialakításához szükséges csatlakozók nem szabványos helyen vannak, így azokat külön vezetékkel kell összekapcsolni. Az összekapcsolással így létrejött központi egység paneljének csatlakozói:
+
+![A központi egység paneljének catlakozói](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_csatlakozok.jpg)
 
 1. "SCL" csatlakozó (ezt kell összekötni a 19. csatlakozóval a panelen)
 2. "SDA" csatlakozó (ezt kell összekötni a 18. csatlakozóval a panelen)
@@ -328,8 +326,6 @@ Azért, hogy a mozgás közben keletkező rezgések, rázkódás ne szakítsa me
 20. A panel feszültségforrásának '+' oldala (felső csatlakozó)
 21. A panel feszültségforrásának '-' oldala (alsó csatlakozó)
 
-![A központi egység paneljének catlakozói](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/k%C3%B6zpont_csatlakozok.jpg)
-
 ## További fejlesztési lehetőségek
 
 A kocsi programja egyrészt fel van készítve a távirányító nyomógombbal történő bővítésére. Ha ez megtörténik, akkor tulajdonképpen változtatás nélkül alkalmas az újítás fogadására. Elképzelhető további fejlesztés annak érdekében, hogy ne csak a központi egység tudjon jelezni, abban az esetben, ha megszakadt a kapcsolata a távirányítóval, hanem legyen visszafelé irányuló adatküldés is, így a távirányítón található LED is jelezheti, hogy online van-e.
@@ -342,4 +338,28 @@ Az alváz felépítéséhez, játékboltokban kapható egyszerű fém építőj�
 
 ![KicsiKocsi - fém építőjáték az alvázhoz](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/f%C3%A9m%C3%A9p%C3%ADt%C5%91.jpg)
 
-Két kocsi a kormányművén helyen tartalmaz olyan illesztéseket, amelyeknek el kell fordulniuk egymáshoz képest. Az elfordulás miatt az anyák e-két helyen kilazulhatnak, ezért ezeket önzáró anyával szereltem.
+A kocsi a kormányművén két helyen van olyan illesztés, amelyeknek el kell fordulniuk egymáshoz képest. Az elfordulás miatt az anyák e-két helyen kilazulhatnak, ezért ezeket önzáró anyával szereltem.
+
+# A fejlesztés során felmerült problémák
+
+### Accelerometer vs. Gyroscope probléma
+
+Valamilyen – számomra rejtélyes – okból kifolyólag a giroszkóp és a gyorsulásmérő adatait tároló változók nevei felcserélődtek vagy a modulban vagy a hozzá tartozó implementációkban. Kísérletezés közben ugyanis azt tapasztaltam, hogy a „gyroscope” és az erre utaló elnevezésű változók valójában a gyorsulási adatokat adják vissza, miközben az „accelerometer”-re utaló elnevezésű változókból lehet kinyerni az aktuális szögelfordulás mértékét.
+
+### Giroszkóp vs. emberi csukló probléma
+
+A KicsiKocsi a kormányzás irányát és a haladás sebességét a távirányító giroszkópjának állapota alapján határozza meg. A giroszkóp állapotát pedig a felhasználó kéztartása. Azt figyeltem meg, hogy minél inkább megközelíti a 90 fokot egy adott tengelyen az elfordulás mértéke, annál nehezebb a rá merőleges tengelyen 0-tól jelentősen különböző elfordulás értéket produkálni. A gyakorlatban ezt azt jeleni, hogy minél inkább fordítom a kormányt annál kevésbé pörög a motor és fordítva: minél nagyobb sebességgel haladok, annál kevésbé lehet elfordítani a kormányt.
+
+A jelenség okát az emberi csukló adottságaiban kell keresni. Igen nehéz *természetes kézmozdulatokkal* egyszerre két tengelyen 90 fokos elfordulást produkálni. A két tengely "közé" 45 fokban bedöntött giroszkóp pedig értelem szerűen nem mutathat száz százalékos kitérést. A jelenség kiküszöbölésére felmerült a harmadik iránykomponens bevonása, azonban a méréseim szerint annak változása nem korrelál az első két tengely adataival.
+
+Jó megoldás lehet, hogy a távirányító által közvetített "kanyarodás" érték egészüljön ki egy sebesség komponenssel. A sebesség irányának meghatározásához bizonyos mértékben előre vagy hátra kell dönteni a kontrollert de a sebesség főként az oldalra billentés mértékéből származna.
+
+Megoldás az lehet, hogy az eszköz a teljes kitérést és a teljes sebességet ne 90 fokos döntés esetén hanem már 45 foknál érje el, így a felhasználó nem akarja teljesen elfodítani a csuklóját.
+
+### PWM vs. tone() probléma
+
+Miért csak addig működik a szervo motor, amíg először be nem kapcsol a csipogó? Már e két - látszólag össze nem függő - dolog közötti kapcsolat felfedezése is sokáig eltartott és aztán még jócskán kutatni kellett, mire megtaláltam a megoldást: a `tone()` használata fennakadásokat okoz a digitális 3-as és 11-es pineken. A megoldás az volt, hogy a szervó és a DV motor vezérlőit nem erre a két lábra csatlakoztatom.
+
+### A Wifi-s Arduino problémája
+
+Számomra máig nem teljesen világos okból a központi egység nyákjára forrasztott modulok nem működöttek, ha összeillesztettem az Arduino WiFi R2-es modullal. Ha szátválasztottam őket ismét minden működött. Ha a panelt egy Arduino UNO-val illesztettem össze szintén minden működött. Hovatovább a WiFi-s Arduino és a nyák a breadboardon összekapcsolva is működőképes volt. Nem véletlen, hogy a mellékelt képeken az utolsó fázis kivételével végig a WiFi-s Arduinora látható. Így végül kénytelen voltam lecserélni a a WiFi-s Arduino-t UNO-ra. amivel sajnos le kellett mondanom a KicsiKocsi internetes csatlakozásáról és minden előnyről ami ezzel járt volna.
