@@ -2,7 +2,7 @@
 
 [**Felhasználói útmutató**](https://github.com/theqbz/kicsikocsi/wiki/Felhaszn%C3%A1l%C3%B3i-%C3%BAtmutat%C3%B3)
 
-[**Műszaki leírás**](https://github.com/theqbz/kicsikocsi/wiki/M%C5%B1szaki-le%C3%ADr%C3%A1s)
+[**Műszaki leírás:**](https://github.com/theqbz/kicsikocsi/wiki/M%C5%B1szaki-le%C3%ADr%C3%A1s)
 
 1. [A távirányító](https://github.com/theqbz/kicsikocsi/wiki/M%C5%B1szaki-le%C3%ADr%C3%A1s#t%C3%A1vir%C3%A1ny%C3%ADt%C3%B3)
   - [Felépítése, kapcsolási rajz](https://github.com/theqbz/kicsikocsi/wiki/M%C5%B1szaki-le%C3%ADr%C3%A1s#a-t%C3%A1vir%C3%A1ny%C3%ADt%C3%B3-fel%C3%A9p%C3%ADt%C3%A9se)
