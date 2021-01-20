@@ -1,6 +1,15 @@
-**A „kicsikocsi” projekt célja egy programozható mikrokontrollerre épített, kézmozdulatokkal vezérelhető, távirányítós autó létrehozása volt. A prototípus két fő egységből áll: a távirányító (kontroller) és a jármű (központi egység). Az áramkörök mindkét egységben Arduino fejlesztőplatformokra épülnek.**
+**A „KicsiKocsi” projekt célja egy programozható mikrokontrollerre épített, kézmozdulatokkal vezérelhető, távirányítós autó létrehozása volt. A prototípus két fő egységből áll: a távirányító (kontroller) és a jármű (központi egység). Az áramkörök mindkét egységben Arduino fejlesztőplatformokra épülnek.**
 
-# Távirányító
+# Tartalom
+
+1. [Távirányító](#távirányító)
+  - [Felépítése, kapcsolási rajz](#felépítése)
+    - [Giroszkóp: MPU6050](#giroszkóp)
+    - [Adóvevő: nRF24L01](#adóvevő)
+  - [Áramellátás, áramköri lap](#áramellátás)
+2. [Kocsi](#kocsi)
+
+# 1. Távirányító
 
 A kontrollerrel kapcsolatos célkitűzéseim: kézmozdulatokkal lehessen vezérelni, a mérete ne legyen (számottevően) nagyobb annál, mint ami a tenyeremben elfér és hogy vezeték nélkül csatlakozzon a központi egységhez. 
 
@@ -17,7 +26,7 @@ Program: [taviranyito.ino](https://github.com/theqbz/kicsikocsi/blob/master/tavi
 
 ![https://github.com/theqbz/kicsikocsi/blob/master/rajzok/T%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_schem.jpg](https://github.com/theqbz/kicsikocsi/blob/master/rajzok/T%C3%A1vir%C3%A1ny%C3%ADt%C3%B3_schem.jpg)
 
-### Giroszkóp: MPU6050
+### Giroszkóp
 
 A mozdulatokat az MPU6050-ös gyorsulásmérő és giroszkóp modullal érzékeli a távirányító. A modul a szenzorok jeleit digitális értékekké alakítja át és az I2C protokoll segítségével kommunikál az Arduinova, ehhez SDA illetve SCL lábakat kölcsönösen csatlakoztatni szükséges. Az Arduino Nano esetében az SDA az A4-es, az SCL az A5-ös kimeneten található. A működtetéséhez szükséges az _MPU6050.h_ header fájl haszálata.
 
@@ -71,7 +80,7 @@ Az így konszolidált értékeket a `map()` függvénnyel transzformálom a kív
     csomag[0] = map(cAx, XminNyers, XmaxNyers, minSeb, maxSeb);
     csomag[1] = map(cAy, YminNyers, YmaxNyers, minSzog, maxSzog);
 
-### Rádió: nRF24L01
+### Adóvevő
 
 A kontroller vezetékek helyett rádiós kapcsolattal juttatja el a motort és a kormányt vezérlő adatokat a kocsinak. Erre a célra egy nRF24L01 típusú rádiós adóvevőt választottam. A 2,4 GHz-es sávot használó modulhoz nem szükséges külső antenna, mert azt a nyákra forrasztották. A modul az SPI interfészt használja az Arduino-val való kommunikációra. Használatához szükséges az SPI.h, RF24.h és az nRF24L01.h header fájlokra. 
 
@@ -92,12 +101,15 @@ A távirányító minden futási ciklus végén elküldi a giroszkóp feldolgozo
 
 A `stopListening()` függvényt - amennyiben a rádió egyáltalán nem fogad adatokat - elegendő lenne egyszer meghívni, például a `setup()`-ban.
 
-### Áramellátás, áramköri lap
+## Áramellátás
 
 A KicsiKocsi kontrollere a prototípusban 4 db AA ceruzaelemről, tehát 6 V feszültségről működik. Az elemek egy kapcsolóval ellátott dobozban vannak, amely a panelre forrasztott lábakhoz csatlakozik. Az áramkört alkotó elemeket az Arduino Nano-val együtt egy prototípus nyáklapra forrasztottam, hogy használat közben ne kelljen vigyázni a rögzítetlen szenzorokra és vezetékekre.
 
-### További fejlesztési lehetőségek
+## További fejlesztési lehetőségek
 
 A távirányító paneljén található még egy LED fényforrás illetve a bemeneti csatlakozók mellett még két csatlakozási lehetőség. Jelenleg egyik sincs aktívan használatban. Arra szolgálnak, hogy később egy nyomógombot lehessen szerelni a prototípusra - ahogy az egyébként a fenti kapcsolási rajzon is látható. A tervek szerint az autó csak akkor hajtaná végre a távirányító utasításait, ha a gomb le van nyomva.
 
 Jelenleg a távirányító miden mozdítását jelként értelmezi a központi egység, de kényelmesebb lehet a használat, ha az ember használat közben időnként például leengedheti a kezét anélkül, hogy azzal az autót mozgásba hozná. Ilyenkor elegendő csak a gombot felengedni és a kontroller máris inaktívvá válik, miközben bekapcsolt állapotban marad.
+
+# 2. Kocsi
+
